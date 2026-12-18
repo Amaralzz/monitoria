@@ -31,6 +31,17 @@ jobs:
       - name: Instalar as dependências
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      - name: Instalar o Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Compilar o CSS e o JS (Vite)
+        run: |
+          npm ci
+          npm run build
+
       - name: Preparar o .env
         run: |
           cp .env.example .env

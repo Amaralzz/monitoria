@@ -39,13 +39,36 @@ Crie um banco vazio chamado `monitoria` (utf8mb4) no MySQL e confira as variáve
 do `.env`. Depois:
 
 ```bash
-php artisan migrate
+php artisan migrate --seed
 npm install
 npm run build
 php artisan serve
 ```
 
 Acesse http://localhost:8000.
+
+### Usuários de teste
+
+O `--seed` cria os perfis e um usuário de teste para cada perfil (dados fictícios). A senha de todos é **`Senha@123`**.
+
+| Perfil | E-mail |
+|---|---|
+| Administrador | admin@monitoria.test |
+| Coordenação | coordenacao@monitoria.test |
+| Avaliador | avaliador@monitoria.test |
+| Candidato | candidato@monitoria.test |
+
+Esses usuários **não** são criados em produção (`APP_ENV=production`).
+
+### E-mails no ambiente local
+
+Com `MAIL_MAILER=log`, nenhum e-mail é enviado de verdade: o conteúdo (por exemplo, o link de
+redefinição de senha) é gravado em `storage/logs/laravel.log`.
+
+### Traduções
+
+As mensagens em português ficam em `lang/pt_BR`. Os arquivos `auth.php` e `passwords.php` foram
+ajustados à mão; o comando `php artisan lang:update` os sobrescreve, então confira o diff depois de rodá-lo.
 
 ### Tenho mais de um PHP instalado
 
