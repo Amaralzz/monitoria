@@ -67,6 +67,13 @@ Isso não altera o sistema: ao fechar o terminal, volta ao normal.
 | `vendor/bin/pint --test` | Só verifica a formatação, sem alterar |
 | `php artisan migrate` | Aplica as alterações pendentes no banco |
 
+## Integração contínua (CI)
+
+A cada push ou Pull Request para a `main`, o GitHub Actions roda
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml): instala o PHP 8.4 e as
+dependências, verifica a formatação com `pint --test` e roda `php artisan test`.
+O resultado aparece como ✅ ou ❌ no commit e no PR. Não junte um PR com o CI vermelho.
+
 ## Configurações importantes
 
 - Fuso horário: `America/Sao_Paulo` (em `config/app.php`)
