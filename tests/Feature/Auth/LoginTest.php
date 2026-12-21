@@ -77,6 +77,39 @@ class LoginTest extends TestCase
             ->assertRedirect('/inicio');
     }
 
+    public function test_usuario_desativado_com_senha_certa_ve_o_aviso(): void
+    {
+        $usuario = User::factory()->inativo()->create(['password' => 'Senha123']);
+
+        $this->post('/login', ['email' => $usuario->email, 'password' => 'Senha123'])
+            ->assertSessionHasErrors(['email' => 'Seu acesso está desativado. Procure a administração.']);
+
+        $this->assertGuest();
+    }
+
+    public function test_usuario_desativado_com_senha_errada_ve_a_mensagem_generica(): void
+    {
+        // Quem não sabe a senha não descobre nem que a conta existe, nem que está desativada.
+        $usuario = User::factory()->inativo()->create(['password' => 'Senha123']);
+
+        $this->post('/login', ['email' => $usuario->email, 'password' => 'errada999'])
+            ->assertSessionHasErrors(['email' => 'E-mail ou senha incorretos.']);
+    }
+
+    public function test_usuario_desativado_durante_o_uso_e_desconectado_no_proximo_clique(): void
+    {
+        $usuario = User::factory()->create();
+        $this->actingAs($usuario)->get('/inicio')->assertOk();
+
+        $usuario->update(['ativo' => false]); // o administrador desativou
+
+        $this->get('/inicio')
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
     public function test_sair_encerra_a_sessao(): void
     {
         $this->actingAs(User::factory()->create())

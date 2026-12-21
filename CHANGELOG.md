@@ -8,6 +8,10 @@ usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Cadastro de cursos e disciplinas (só Administrador), com busca, paginação, ativar/desativar e exclusão bloqueada quando há vínculos.
+- Cadastro de usuários internos pelo Administrador, com envio de link para o próprio usuário criar a senha e opção de reenviar o link.
+- Usuário desativado não consegue entrar e é desconectado no próximo clique; o administrador não pode desativar nem rebaixar a si mesmo.
+- Seeder de cursos e disciplinas de exemplo.
 - Login, logout e redefinição de senha com Laravel Fortify, limite de 5 senhas erradas por minuto e regra de senha (mínimo 8, letras e números).
 - Perfis Administrador, Coordenação, Avaliador e Candidato (spatie/laravel-permission + Enum `Perfil`), com middleware `role`.
 - Layout AdminLTE 4 (Bootstrap 5), página Início e páginas de erro 403, 404, 419 e 500 em português.

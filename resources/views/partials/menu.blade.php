@@ -1,7 +1,7 @@
 {{--
     Menu lateral. Cada item aparece só para o perfil certo, com @role('...').
     Lembrete: esconder o item NÃO protege a página. A proteção de verdade
-    é o middleware 'role:...' na rota.
+    é o middleware 'role:...' na rota (routes/web.php).
 --}}
 <nav class="mt-2" aria-label="Menu principal">
     <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="list">
@@ -12,10 +12,26 @@
             </a>
         </li>
 
-        {{-- Os itens de cada perfil entram aqui a partir da Etapa 2, por exemplo:
         @role('administrador')
-            <li class="nav-item"> ... Usuários ... </li>
+            <li class="nav-header">ADMINISTRAÇÃO</li>
+            <li class="nav-item">
+                <a href="{{ route('admin.cursos.index') }}" @class(['nav-link', 'active' => request()->routeIs('admin.cursos.*')])>
+                    <i class="nav-icon bi bi-building" aria-hidden="true"></i>
+                    <p>Cursos</p>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ route('admin.disciplinas.index') }}" @class(['nav-link', 'active' => request()->routeIs('admin.disciplinas.*')])>
+                    <i class="nav-icon bi bi-journal-bookmark" aria-hidden="true"></i>
+                    <p>Disciplinas</p>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ route('admin.usuarios.index') }}" @class(['nav-link', 'active' => request()->routeIs('admin.usuarios.*')])>
+                    <i class="nav-icon bi bi-people" aria-hidden="true"></i>
+                    <p>Usuários</p>
+                </a>
+            </li>
         @endrole
-        --}}
     </ul>
 </nav>

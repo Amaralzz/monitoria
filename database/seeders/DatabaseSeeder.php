@@ -11,9 +11,12 @@ class DatabaseSeeder extends Seeder
         // Os perfis são necessários em qualquer ambiente.
         $this->call(PerfilSeeder::class);
 
-        // Usuários de teste (com senha conhecida) nunca entram em produção.
+        // Dados de teste (com senha conhecida e cursos fictícios) nunca entram em produção.
         if (! app()->isProduction()) {
-            $this->call(UsuarioSeeder::class);
+            $this->call([
+                UsuarioSeeder::class,
+                CursoSeeder::class,
+            ]);
         }
     }
 }

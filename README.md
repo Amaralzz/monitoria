@@ -17,7 +17,7 @@ recursos e resultado final.
 
 ## Requisitos
 
-- PHP 8.3 ou superior (usamos o 8.4), com as extensões `pdo_mysql`, `mbstring`, `fileinfo`,
+- PHP 8.4.1 ou superior (as dependências instaladas exigem), com as extensões `pdo_mysql`, `mbstring`, `fileinfo`,
   `openssl`, `zip`, `gd`, `intl` e `pdo_sqlite`
 - Composer 2
 - MySQL 8
@@ -59,6 +59,14 @@ O `--seed` cria os perfis e um usuário de teste para cada perfil (dados fictíc
 | Candidato | candidato@monitoria.test |
 
 Esses usuários **não** são criados em produção (`APP_ENV=production`).
+
+### Área administrativa
+
+Entrando como **Administrador**, o menu mostra **Cursos**, **Disciplinas** e **Usuários**
+(endereços `/admin/...`). O `--seed` também cria dois cursos de exemplo (SI e MAT) com disciplinas.
+
+Ao cadastrar um usuário, o administrador **não define a senha**: o sistema envia um e-mail com
+um link para a pessoa criar a própria senha. Usuários não são excluídos, só desativados.
 
 ### E-mails no ambiente local
 
