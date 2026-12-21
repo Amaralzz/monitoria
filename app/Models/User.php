@@ -6,12 +6,13 @@ use App\Enums\Perfil;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'ativo'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -39,6 +40,33 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'ativo' => 'boolean',
         ];
+    }
+
+    /**
+     * Perfis que o ADMINISTRADOR pode atribuir na tela de usuários.
+     * O Candidato fica de fora: ele se cadastra sozinho (Etapa 4).
+     *
+     * @return list<Perfil>
+     */
+    public static function perfisInternos(): array
+    {
+        return [Perfil::Administrador, Perfil::Coordenacao, Perfil::Avaliador];
+    }
+
+    /** Procura no nome ou no e-mail. */
+    public function scopeBusca(Builder $query, ?string $termo): void
+    {
+        $termo = trim((string) $termo);
+
+        if ($termo === '') {
+            return;
+        }
+
+        $query->where(function (Builder $q) use ($termo) {
+            $q->where('name', 'like', "%{$termo}%")
+                ->orWhere('email', 'like', "%{$termo}%");
+        });
     }
 }

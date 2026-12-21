@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\GarantirUsuarioAtivo;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // Quem não está logado vai para o login; quem já está logado e abre o login vai para o Início.
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('inicio'));
+
+        // Em toda página: se o usuário logado foi desativado, desconecta.
+        $middleware->web(append: [
+            GarantirUsuarioAtivo::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

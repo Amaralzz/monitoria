@@ -1,5 +1,5 @@
-{{-- Mensagens de sucesso (->with('success', ...)) e de status do Fortify. --}}
-@foreach (['success' => 'success', 'status' => 'info'] as $chave => $cor)
+{{-- Mensagens de retorno: ->with('success'|'warning'|'error', ...) e o 'status' do Fortify. --}}
+@foreach (['success' => 'success', 'status' => 'info', 'warning' => 'warning', 'error' => 'danger'] as $chave => $cor)
     @if (session($chave))
         <div class="alert alert-{{ $cor }} alert-dismissible fade show" role="alert">
             {{ session($chave) }}
