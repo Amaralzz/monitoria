@@ -68,6 +68,12 @@ Entrando como **Administrador**, o menu mostra **Cursos**, **Disciplinas** e **U
 Ao cadastrar um usuário, o administrador **não define a senha**: o sistema envia um e-mail com
 um link para a pessoa criar a própria senha. Usuários não são excluídos, só desativados.
 
+### Editais
+
+**Coordenação** e **Administrador** veem o menu **Seleção → Editais**. Todo edital nasce como
+**rascunho** (editável e invisível para candidatos). A fase exibida ("Inscrições abertas",
+"Em avaliação"...) não é gravada: é calculada a partir das datas do calendário.
+
 ### E-mails no ambiente local
 
 Com `MAIL_MAILER=log`, nenhum e-mail é enviado de verdade: o conteúdo (por exemplo, o link de

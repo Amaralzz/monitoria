@@ -1,6 +1,7 @@
 /* AdminLTE 4 já inclui o Bootstrap 5. */
 @import 'admin-lte/dist/css/adminlte.css';
 @import 'bootstrap-icons/font/bootstrap-icons.css';
+@import 'flatpickr/dist/flatpickr.css';
 
 /* Ajustes do sistema */
 .login-page .card-header .bi {
