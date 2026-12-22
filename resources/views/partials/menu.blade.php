@@ -12,6 +12,16 @@
             </a>
         </li>
 
+        @hasanyrole('coordenacao|administrador')
+            <li class="nav-header">SELEÇÃO</li>
+            <li class="nav-item">
+                <a href="{{ route('editais.index') }}" @class(['nav-link', 'active' => request()->routeIs('editais.*')])>
+                    <i class="nav-icon bi bi-file-earmark-text" aria-hidden="true"></i>
+                    <p>Editais</p>
+                </a>
+            </li>
+        @endhasanyrole
+
         @role('administrador')
             <li class="nav-header">ADMINISTRAÇÃO</li>
             <li class="nav-item">

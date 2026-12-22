@@ -8,6 +8,8 @@ usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Editais (Coordenação e Administrador): número, título, descrição e calendário com 8 marcos validados em ordem; status rascunho/publicado; fase atual calculada pelas datas; edição e exclusão só em rascunho (EditalPolicy).
+- Campos de data e hora no formato brasileiro (dd/mm/aaaa hh:mm, 24h), com calendário em português (flatpickr) e validação no servidor.
 - Cadastro de cursos e disciplinas (só Administrador), com busca, paginação, ativar/desativar e exclusão bloqueada quando há vínculos.
 - Cadastro de usuários internos pelo Administrador, com envio de link para o próprio usuário criar a senha e opção de reenviar o link.
 - Usuário desativado não consegue entrar e é desconectado no próximo clique; o administrador não pode desativar nem rebaixar a si mesmo.
