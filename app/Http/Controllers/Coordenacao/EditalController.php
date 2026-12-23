@@ -45,9 +45,40 @@ class EditalController extends Controller
 
     public function show(Edital $edital): View
     {
-        $edital->load('criador');
+        // Carrega tudo o que a página mostra de uma vez (evita N+1).
+        $edital->load(['criador', 'vagas.disciplina.curso', 'gruposCriterios.criterios']);
 
-        return view('coordenacao.editais.show', compact('edital'));
+        return view('coordenacao.editais.show', [
+            'edital' => $edital,
+            'pendencias' => $edital->isRascunho() ? $edital->pendenciasParaPublicar() : [],
+            'disciplinas' => $edital->isRascunho() ? VagaController::disciplinasParaEscolha() : collect(),
+        ]);
+    }
+
+    public function publicar(Edital $edital): RedirectResponse
+    {
+        Gate::authorize('publicar', $edital);
+
+        $pendencias = $edital->pendenciasParaPublicar();
+
+        if ($pendencias !== []) {
+            return back()->with('error', 'O edital ainda não pode ser publicado. Veja as pendências abaixo.');
+        }
+
+        $edital->publicar();
+
+        return redirect()->route('editais.show', $edital)
+            ->with('success', "Edital {$edital->numero} publicado.");
+    }
+
+    public function voltarParaRascunho(Edital $edital): RedirectResponse
+    {
+        Gate::authorize('voltarParaRascunho', $edital);
+
+        $edital->voltarParaRascunho();
+
+        return redirect()->route('editais.show', $edital)
+            ->with('success', 'O edital voltou a ser rascunho e pode ser editado.');
     }
 
     public function edit(Edital $edital): View

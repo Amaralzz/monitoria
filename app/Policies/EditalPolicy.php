@@ -30,4 +30,20 @@ class EditalPolicy
             ? Response::allow()
             : Response::deny('Edital publicado não pode ser excluído.');
     }
+
+    /** Publicar: só rascunho. As pendências (vagas, critérios, soma 100...) são conferidas no Model. */
+    public function publicar(User $user, Edital $edital): Response
+    {
+        return $edital->isRascunho()
+            ? Response::allow()
+            : Response::deny('Este edital já está publicado.');
+    }
+
+    /** Voltar a rascunho: só publicado. A partir da Etapa 4, também exigirá zero inscrições. */
+    public function voltarParaRascunho(User $user, Edital $edital): Response
+    {
+        return ! $edital->isRascunho()
+            ? Response::allow()
+            : Response::deny('Este edital já é um rascunho.');
+    }
 }

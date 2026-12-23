@@ -66,14 +66,14 @@ class DisciplinaController extends Controller
         try {
             $disciplina->delete();
         } catch (QueryException $e) {
-            // A partir da Etapa 3, uma disciplina usada em vaga de edital nÃ£o pode ser apagada.
+            // A partir da Etapa 3, uma disciplina usada em vaga de edital não pode ser apagada.
             Log::error('Falha ao excluir disciplina', ['disciplina_id' => $disciplina->id, 'erro' => $e->getMessage()]);
 
-            return back()->with('error', 'Esta disciplina estÃ¡ em uso. Desative-a em vez de excluir.');
+            return back()->with('error', 'Esta disciplina está em uso. Desative-a em vez de excluir.');
         }
 
         return redirect()->route('admin.disciplinas.index')
-            ->with('success', 'Disciplina excluÃ­da com sucesso.');
+            ->with('success', 'Disciplina excluída com sucesso.');
     }
 
     /** Cursos ativos para o campo de escolha, mais o curso atual (se estiver inativo). */

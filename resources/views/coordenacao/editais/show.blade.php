@@ -4,6 +4,9 @@
 
 @section('conteudo')
     @php($faseAtual = $edital->fase())
+    @php($podeEditar = auth()->user()->can('update', $edital))
+
+    @include('coordenacao.editais._publicacao')
 
     <div class="card mb-3">
         <div class="card-body">
@@ -75,9 +78,154 @@
         </div>
     </div>
 
-    <div class="alert alert-light border" role="note">
-        <i class="bi bi-hourglass-split" aria-hidden="true"></i>
-        <strong>Vagas, critérios e publicação</strong> chegam na próxima entrega (Etapa 3B).
+    {{-- VAGAS --}}
+    <div class="card mb-3" id="vagas">
+        <div class="card-header d-flex align-items-center gap-2">
+            <h2 class="h6 mb-0">Vagas <span class="text-body-secondary fw-normal">({{ $edital->vagas->sum('quantidade') }} no total)</span></h2>
+            @if ($podeEditar)
+                <a href="{{ route('editais.vagas.create', $edital) }}" class="btn btn-sm btn-primary ms-auto">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar vaga
+                </a>
+            @endif
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <caption class="visually-hidden">Vagas do edital</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Disciplina</th>
+                            <th scope="col">Curso</th>
+                            <th scope="col" class="text-center">Quantidade</th>
+                            <th scope="col">Bolsa</th>
+                            @if ($podeEditar)<th scope="col" class="text-end">Ações</th>@endif
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($edital->vagas->sortBy('disciplina.nome') as $vaga)
+                            <tr>
+                                <td>{{ $vaga->disciplina->codigo }} — {{ $vaga->disciplina->nome }}</td>
+                                <td>{{ $vaga->disciplina->curso->sigla }}</td>
+                                <td class="text-center">{{ $vaga->quantidade }}</td>
+                                <td>{{ $vaga->com_bolsa ? 'Com bolsa' : 'Voluntária' }}</td>
+                                @if ($podeEditar)
+                                    <td class="text-end text-nowrap">
+                                        <a href="{{ route('vagas.edit', $vaga) }}" class="btn btn-sm btn-outline-primary"
+                                           aria-label="Editar a vaga de {{ $vaga->disciplina->nome }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                        <form method="POST" action="{{ route('vagas.destroy', $vaga) }}" class="d-inline"
+                                              data-confirmar="Remover a vaga de {{ $vaga->disciplina->nome }}?">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    aria-label="Remover a vaga de {{ $vaga->disciplina->nome }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                        </form>
+                                    </td>
+                                @endif
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="text-center text-body-secondary py-3">Nenhuma vaga cadastrada.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {{-- CRITÉRIOS --}}
+    @php($soma = $edital->somaDosGrupos())
+    <div class="card mb-3" id="criterios">
+        <div class="card-header d-flex align-items-center gap-2">
+            <h2 class="h6 mb-0">
+                Critérios de avaliação
+                <span @class(['badge ms-1', 'text-bg-success' => $soma == 100, 'text-bg-warning' => $soma != 100])>
+                    Soma dos grupos: {{ \App\Support\Formato::nota($soma) }} de 100
+                </span>
+            </h2>
+            @if ($podeEditar)
+                <a href="{{ route('editais.grupos.create', $edital) }}" class="btn btn-sm btn-primary ms-auto">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar grupo
+                </a>
+            @endif
+        </div>
+        <div class="card-body">
+            @forelse ($edital->gruposCriterios as $grupo)
+                @php($somaCriterios = $grupo->criterios->sum('pontuacao_maxima'))
+                <section @class(['mb-4' => ! $loop->last]) aria-labelledby="grupo-{{ $grupo->id }}">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <h3 class="h6 mb-0" id="grupo-{{ $grupo->id }}">
+                            {{ $grupo->ordem }}. {{ $grupo->nome }}
+                            <span class="text-body-secondary fw-normal">· máximo {{ \App\Support\Formato::nota($grupo->pontuacao_maxima) }} pontos</span>
+                            @if ($grupo->ordem === $edital->gruposCriterios->first()->ordem)
+                                <span class="badge text-bg-light border fw-normal">1º desempate</span>
+                            @endif
+                        </h3>
+                        @if ($podeEditar)
+                            <div class="text-nowrap">
+                                <a href="{{ route('grupos.criterios.create', $grupo) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Critério
+                                </a>
+                                <a href="{{ route('grupos.edit', $grupo) }}" class="btn btn-sm btn-outline-secondary"
+                                   aria-label="Editar o grupo {{ $grupo->nome }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                <form method="POST" action="{{ route('grupos.destroy', $grupo) }}" class="d-inline"
+                                      data-confirmar="Remover o grupo {{ $grupo->nome }} e todos os critérios dele?">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            aria-label="Remover o grupo {{ $grupo->nome }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                </form>
+                            </div>
+                        @endif
+                    </div>
+
+                    @if ($grupo->criterios->isEmpty())
+                        <p class="text-body-secondary small mb-0">Nenhum critério neste grupo.</p>
+                    @else
+                        <table class="table table-sm mb-1 align-middle">
+                            <caption class="visually-hidden">Critérios do grupo {{ $grupo->nome }}</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Critério</th>
+                                    <th scope="col" class="text-center">Máximo</th>
+                                    <th scope="col">Orientação ao avaliador</th>
+                                    @if ($podeEditar)<th scope="col" class="text-end">Ações</th>@endif
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($grupo->criterios as $criterio)
+                                    <tr>
+                                        <td>{{ $criterio->nome }}</td>
+                                        <td class="text-center">{{ \App\Support\Formato::nota($criterio->pontuacao_maxima) }}</td>
+                                        <td class="small text-body-secondary">{{ $criterio->orientacao ?? '—' }}</td>
+                                        @if ($podeEditar)
+                                            <td class="text-end text-nowrap">
+                                                <a href="{{ route('criterios.edit', $criterio) }}" class="btn btn-sm btn-outline-primary"
+                                                   aria-label="Editar o critério {{ $criterio->nome }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                                <form method="POST" action="{{ route('criterios.destroy', $criterio) }}" class="d-inline"
+                                                      data-confirmar="Remover o critério {{ $criterio->nome }}?">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                            aria-label="Remover o critério {{ $criterio->nome }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                                </form>
+                                            </td>
+                                        @endif
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                        @if ($somaCriterios > $grupo->pontuacao_maxima)
+                            <p class="small text-body-secondary mb-0">
+                                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                Os critérios somam {{ \App\Support\Formato::nota($somaCriterios) }}, mas o grupo conta no máximo
+                                {{ \App\Support\Formato::nota($grupo->pontuacao_maxima) }} (teto do grupo).
+                            </p>
+                        @endif
+                    @endif
+                </section>
+            @empty
+                <p class="text-body-secondary mb-0">Nenhum grupo de critérios cadastrado.</p>
+            @endforelse
+        </div>
     </div>
 
     <a href="{{ route('editais.index') }}" class="btn btn-link px-0">&larr; Voltar para a lista</a>
