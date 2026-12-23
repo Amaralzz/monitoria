@@ -7,7 +7,14 @@ usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Corrigido
+- Acentuação corrompida nas mensagens de exclusão de disciplina.
+
 ### Adicionado
+- Vagas do edital (disciplina, quantidade e bolsa; uma vaga por disciplina em cada edital).
+- Grupos de critérios (com ordem, que também define o desempate) e critérios com nota máxima e orientação para a banca; notas aceitam vírgula.
+- Publicação do edital com checklist de pendências (vaga, grupos com critérios, soma dos grupos = 100, inscrição ainda não encerrada) e opção de voltar a rascunho.
+- Seeder com um edital publicado completo e um rascunho incompleto.
 - Editais (Coordenação e Administrador): número, título, descrição e calendário com 8 marcos validados em ordem; status rascunho/publicado; fase atual calculada pelas datas; edição e exclusão só em rascunho (EditalPolicy).
 - Campos de data e hora no formato brasileiro (dd/mm/aaaa hh:mm, 24h), com calendário em português (flatpickr) e validação no servidor.
 - Cadastro de cursos e disciplinas (só Administrador), com busca, paginação, ativar/desativar e exclusão bloqueada quando há vínculos.

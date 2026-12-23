@@ -74,6 +74,15 @@ um link para a pessoa criar a própria senha. Usuários não são excluídos, s�
 **rascunho** (editável e invisível para candidatos). A fase exibida ("Inscrições abertas",
 "Em avaliação"...) não é gravada: é calculada a partir das datas do calendário.
 
+Na página do edital ficam as **vagas** (uma por disciplina) e os **grupos de critérios**.
+A ordem dos grupos também define o desempate: o grupo 1 é o primeiro critério. O botão
+**Publicar edital** só aparece quando não há pendências. A principal delas é que as notas
+máximas dos grupos precisam somar **100**. Edital publicado não pode ser alterado; para corrigir,
+use **Voltar a rascunho**.
+
+O `--seed` cria o edital **001/2027** (publicado, com inscrições abertas) e o **002/2027**
+(rascunho incompleto, para ver as pendências).
+
 ### E-mails no ambiente local
 
 Com `MAIL_MAILER=log`, nenhum e-mail é enviado de verdade: o conteúdo (por exemplo, o link de
